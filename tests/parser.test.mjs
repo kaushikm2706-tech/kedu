@@ -51,3 +51,9 @@ test('fuzzy name match + ambiguity', () => {
   assert.equal(bestMatch('zoho', items).ambiguous.length, 2);
   assert.equal(bestMatch('nothing', items).item, null);
 });
+
+test('real speech failure: spelled-out acronym and misheard "closes"', () => {
+  const [i] = one('H u x a i application Clauses 25th December');
+  assert.ok(/^HUXAI/.test(i.name), i.name);
+  assert.equal(i.role, 'deadline'); assert.equal(toYmd(i.date), '2026-12-25');
+});

@@ -93,8 +93,15 @@ let seq = 0;
 export const newId = () => `k${Date.now().toString(36)}${(seq++).toString(36)}`;
 
 // Returns {items: [...], flags: [...], invalid: [..matches]}.
+// Speech recognisers often spell acronyms out ("h u x a i") and mishear "closes". Fix both before parsing.
+export function cleanSpeech(text) {
+  return text
+    .replace(/(?<![\p{L}\p{N}])(?:\p{L}\s+){1,}\p{L}(?![\p{L}\p{N}])/gu, (m) => m.replace(/\s+/g, '').toUpperCase())
+    .replace(/\b(?:clauses|clothes|clothe|clothing)\b/gi, 'closes');
+}
+
 export function extractItems(utterance, now = new Date()) {
-  const normalized = normalizeNumberWords(utterance).replace(/^\s+|\s+$/g, '');
+  const normalized = normalizeNumberWords(cleanSpeech(utterance)).replace(/^\s+|\s+$/g, '');
   const body = normalized.replace(FILLER_START, '');
   const flagsAll = scanFlags(utterance);
   const clauses = splitClauses(body);

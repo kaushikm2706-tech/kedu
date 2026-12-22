@@ -15,6 +15,11 @@ These are real and were fixed or kept visible. They were found by testing the co
 | 8 | "the week after next friday" resolves to next Friday | parser has no "week after next" rule | **not fixed**: shown in the Reliability Lab |
 | 9 | Speech-recognition noise at 30% drops accuracy a lot (see lab) | rules are exact | **not fixed**; this is the case for an LLM fallback |
 
+## A2. Found by Kaushik testing the live site with his voice (22 Dec 2026)
+| # | What broke | Cause | What was done |
+|---|---|---|---|
+| 10 | Said "HUX AI registration closes 25 December". Chrome heard "H u x a i application Clauses 25th December". Kedu read back the name as "H u x Clauses". Date and role were right. | The recogniser spelled the acronym as separate letters and misheard "closes" as "clauses"; the parser left both in the name. | Join runs of single letters into one word and map "clauses/clothes" to "closes". The name still reads "HUXAI", not "HUX AI", so the user fixes it with "call it HUX AI". Not fully solved. |
+
 ## B. Found by a real person
 *(Fill this in from the Test session tab after someone else has actually used it. Do not write anything here that did not happen.)*
 
