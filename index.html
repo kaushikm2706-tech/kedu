@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kedu · say your deadlines, never miss one</title>
+<meta name="description" content="A voice agent that listens to the deadlines you say out loud, asks what is missing, warns about scams, and turns them into calendar reminders.">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171a21'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23ffb020' stroke-width='6'/%3E%3Cpath d='M32 22v10l7 4' stroke='%23ffb020' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#talk">Skip to conversation</a>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><h1>Kedu</h1><p>say the deadline. I keep it.</p></div></div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-talk" aria-selected="true" data-tab="talk">Talk</button>
+    <button role="tab" id="tab-lab" aria-selected="false" data-tab="lab">Reliability lab</button>
+    <button role="tab" id="tab-test" aria-selected="false" data-tab="test">Test session</button>
+    <button role="tab" id="tab-about" aria-selected="false" data-tab="about">About</button>
+  </nav>
+  <div class="settings">
+    <label>Language
+      <select id="lang"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ் (Tamil)</option><option value="hi-IN">हिन्दी (Hindi)</option><option value="en-US">English (US)</option></select>
+    </label>
+    <label>Remind me <select id="lead"><option>2</option><option>3</option><option selected>5</option><option>7</option></select> days before</label>
+    <label class="check"><input type="checkbox" id="speakToggle" checked> Speak replies</label>
+  </div>
+</header>
+
+<main>
+<section id="panel-talk" class="panel" role="tabpanel" aria-labelledby="tab-talk">
+  <div class="grid">
+    <div class="card convo" id="talk">
+      <div class="log" id="log" aria-live="polite" aria-label="Conversation"></div>
+      <div class="chips" id="chips"></div>
+      <div class="interim" id="interim" aria-live="off"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <button type="button" class="mic" id="mic" aria-label="Start talking" title="Click, then speak"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg></button>
+        <input id="text" type="text" placeholder="Type or press the mic: “HUX AI closes 25 December”" aria-label="Type a deadline">
+        <button class="send" type="submit">Send</button>
+      </form>
+      <p class="hint" id="supportHint"></p>
+    </div>
+
+    <aside class="side">
+      <div class="card next" id="next" aria-live="polite"></div>
+      <div class="card"><h2>Next 30 days</h2><div class="strip" id="strip" role="img" aria-label="Deadlines over the next 30 days"></div><div class="legend"><span class="dot critical"></span>≤1 day <span class="dot soon"></span>≤4 <span class="dot later"></span>≤14 <span class="dot calm"></span>later</div></div>
+      <div class="card"><div class="cardhead"><h2>Your deadlines</h2><span class="count" id="count"></span></div><div id="list" class="list"></div></div>
+      <div class="card export">
+        <h2>Take it with you</h2>
+        <div class="btns">
+          <button id="exIcs" class="primary">Calendar file (.ics)</button>
+          <button id="exWa">WhatsApp digest</button>
+          <button id="exCsv">CSV</button>
+          <button id="exJson">Backup</button>
+          <label class="filebtn">Restore<input type="file" id="imJson" accept="application/json,.json" hidden></label>
+        </div>
+        <p class="hint">The .ics file adds each deadline with a reminder every morning for the days you chose, plus one an hour before. Open it on your phone and tap Add.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="panel-lab" class="panel" role="tabpanel" aria-labelledby="tab-lab" hidden>
+  <div class="card wide">
+    <h2>Reliability lab</h2>
+    <p>This runs <strong id="labN"></strong> fixed sentences through the same parser the agent uses. The slider adds the kind of mistakes speech recognition makes (dropped words, “for” for “4”, “deck” for “dec”). Misses are listed, not hidden.</p>
+    <div class="labctl"><label>Speech-recognition noise <input type="range" id="noise" min="0" max="0.8" step="0.1" value="0"> <output id="noiseOut">0%</output></label><button id="runLab" class="primary">Run</button></div>
+    <div id="labSummary" class="labsum"></div>
+    <div id="labTable"></div>
+  </div>
+</section>
+
+<section id="panel-test" class="panel" role="tabpanel" aria-labelledby="tab-test" hidden>
+  <div class="card wide">
+    <h2>Test session with a real person</h2>
+    <p>Hand this to someone else (a friend, a classmate) and let them try it without help. Every turn is time-stamped. When Kedu gets something wrong they press <em>That’s wrong</em> on that reply. Their comment and the failure log can be downloaded to attach to your submission. Nothing is sent anywhere.</p>
+    <div class="labctl"><label>Tester name <input id="testerName" placeholder="e.g. Priya (classmate)"></label>
+      <button id="sessStart" class="primary">Start session</button><button id="sessEnd" disabled>End session</button></div>
+    <div id="sessStatus" class="hint"></div>
+    <label class="block">What did the tester say or do afterwards? (their words, not yours)<textarea id="sessComment" rows="3" placeholder="Type what they told you…"></textarea></label>
+    <div class="btns"><button id="sessDl">Download session log (.md)</button><button id="sessJson">Download raw (.json)</button></div>
+    <h3>Turns so far</h3><div id="sessTurns" class="turns"></div>
+  </div>
+</section>
+
+<section id="panel-about" class="panel" role="tabpanel" aria-labelledby="tab-about" hidden>
+  <div class="card wide prose">
+    <h2>What Kedu is</h2>
+    <p><strong>Who it is for:</strong> students who chase many opportunities at once (internships, hackathons, fellowships) and lose them to a missed last date. Kedu is a Tamil word for “deadline”; here it is the name of the agent.</p>
+    <p><strong>What it does:</strong> you say deadlines in your own words, in English, Tamil or a mix. It separates <em>last date to register</em> from <em>event day</em>, asks when something is missing or ambiguous, reads the result back, saves only after you say yes, warns about scam signs (fees, WhatsApp-only, free-mail HR), and exports calendar reminders.</p>
+    <h3>How it understands you</h3>
+    <p>Plain rules, no AI model and no API keys, so you can read every step. Speech-to-text and text-to-speech come from your browser (Chrome or Edge). The rules live in <code>js/lib/parser.js</code> and <code>js/lib/dates.js</code>, the conversation in <code>js/lib/dialogue.js</code>.</p>
+    <h3>Known limits</h3>
+    <ul>
+      <li>Speech recognition is the browser’s. In Chrome, audio is sent to Google to be transcribed. Tamil accuracy varies by device.</li>
+      <li>Rules cover common phrasings. Unusual ones (“the week after next Friday”) fail; see the Reliability lab.</li>
+      <li>Times default to 11:59 PM unless you say one. Time zones are not handled: reminders use the phone’s local time.</li>
+      <li>Data stays in this browser’s storage. Clearing site data deletes it, so use Backup.</li>
+      <li>The scam check looks for patterns. It cannot tell you a company is genuine.</li>
+    </ul>
+    <h3>Say things like</h3>
+    <ul class="ex"><li>“HUX AI registration closes 25 December”</li><li>“Zoho hackathon last date 3 January and Infosys exam 25 January”</li><li>“TCS interview naalaikku”</li><li>“what is due this week?” · “what is next?”</li><li>“mark HUX done” · “remove Zoho” · “change HUX to 26 December” · “undo”</li></ul>
+  </div>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
